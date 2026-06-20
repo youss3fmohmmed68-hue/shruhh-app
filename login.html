@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: radial-gradient(circle at 30% 20%, #1c4d6e 0%, #0c2236 45%, #0a1c2c 100%);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ambient glow blobs to mimic the blurred background light */
+  body::before, body::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+  }
+  body::before {
+    width: 260px; height: 260px;
+    background: #4fc3f7;
+    opacity: 0.35;
+    top: 30%;
+    left: 18%;
+  }
+  body::after {
+    width: 220px; height: 220px;
+    background: #8ecae6;
+    opacity: 0.25;
+    bottom: 20%;
+    right: 12%;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 320px;
+    padding: 48px 32px 40px;
+    border-radius: 36px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
+    border: 1.5px solid rgba(255,255,255,0.35);
+    box-shadow:
+      0 0 40px rgba(79, 195, 247, 0.15),
+      inset 0 0 60px rgba(255,255,255,0.03);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .avatar {
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 34px;
+    border-radius: 50%;
+    border: 2px solid #6ec6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(110, 198, 255, 0.5);
+  }
+
+  .avatar svg {
+    width: 38px;
+    height: 38px;
+    stroke: #6ec6ff;
+    fill: none;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f3050;
+    border-radius: 8px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  .field svg {
+    width: 18px;
+    height: 18px;
+    fill: #cfe8ff;
+    flex-shrink: 0;
+  }
+
+  .field input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #dfeeff;
+    font-size: 15px;
+    width: 100%;
+    letter-spacing: 0.3px;
+  }
+
+  .field input::placeholder {
+    color: #a9c6dd;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 4px 28px;
+    font-size: 13px;
+  }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d9ecff;
+  }
+
+  .remember input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #4fc3f7;
+    cursor: pointer;
+  }
+
+  .forgot {
+    color: #cfe3f5;
+    font-style: italic;
+    text-decoration: none;
+    opacity: 0.9;
+  }
+  .forgot:hover { text-decoration: underline; }
+
+  .login-btn {
+    width: 100%;
+    padding: 15px 0;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #144266, #0c2c46);
+    color: #eaf4ff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .login-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .login-btn:active {
+    transform: translateY(0);
+  }
+
+  .signup-btn {
+    width: 100%;
+    padding: 13px 0;
+    margin-top: 10px;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 10px;
+    background: transparent;
+    color: #cfe8ff;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  }
+  .signup-btn:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.6);
+    transform: translateY(-1px);
+  }
+  .signup-btn:active { transform: translateY(0); }
+
+  .hidden-view { display: none; }
+
+  .view { animation: fadeIn 0.25s ease; }
+
+  .su_error {
+    color: #ff8a8a;
+    font-size: 12px;
+    margin: -4px 4px 14px;
+    min-height: 14px;
+  }
+
+  .su_success {
+    text-align: center;
+    color: #cfe8ff;
+    padding: 10px 0 6px;
+  }
+  .su_success svg {
+    width: 48px; height: 48px;
+    margin-bottom: 10px;
+    stroke: #6ec6ff;
+    fill: none;
+  }
+  .su_success h3 { margin: 0 0 6px; color: #eaf4ff; font-size: 16px; }
+  .su_success p { margin: 0 0 22px; font-size: 13px; color: #a9c6dd; }
+
+  .loggedin { text-align: center; }
+  .loggedin .avatar { overflow: hidden; }
+  .loggedin-name { color: #eaf4ff; font-size: 18px; margin: 0 0 4px; }
+  .loggedin-email { color: #a9c6dd; font-size: 13px; margin: 0 0 28px; }
+
+  .fp_hint {
+    color: #cfe3f5;
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.5;
+    margin: 0 0 18px;
+  }
+  .fp_hint strong { color: #eaf4ff; }
+
+  /* ---- Divider ---- */
+  .divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #9fc1dd;
+    font-size: 12px;
+    margin: 22px 0 18px;
+    gap: 10px;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.25);
+  }
+
+  /* ---- Google Sign-In button ---- */
+  .google-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 0;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.95);
+    color: #3c4043;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .google-btn:hover {
+    background: #f7f7f7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .google-btn:active {
+    transform: translateY(0);
+    background: #efefef;
+  }
+  .google-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .google-btn[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+  <div class="card" id="cardOuter">
+  <form class="view" id="loginView" autocomplete="off" onsubmit="handleLogin(event)">
+    <div class="avatar">
+      <svg viewBox="0 0 24 24" stroke-width="1.6">
+        <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+        <path d="M8 7l1.5-3h5L16 7"></path>
+        <circle cx="12" cy="13.5" r="3.3"></circle>
+      </svg>
+    </div>
+
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z"/></svg>
+      <input type="email" placeholder="Email" id="login_email" required>
+    </div>
+
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>
+      <input type="password" placeholder="Password" id="login_password" required>
+    </div>
+
+    <div class="row">
+      <label class="remember">
+        <input type="checkbox" checked>
+        Remember me
+      </label>
+      <a href="#" class="forgot" id="forgotOpenLink">Forgot Password?</a>
+    </div>
+
+    <p class="su_error" id="login_error"></p>
+
+    <button type="submit" class="login-btn" id="loginSubmitBtn">LOGIN</button>
+
+    <button type="button" class="signup-btn" id="signupOpenBtn">Create Account</button>
+
+    <div class="divider">OR</div>
+
+    <button type="button" class="google-btn" id="googleBtn" onclick="startGoogleSignIn()">
+      <svg viewBox="0 0 48 48">
+        <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 7 29.5 5 24 5c-7.5 0-14 4.1-17.7 9.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.3 0 10.2-2 13.9-5.4l-6.4-5.4C29.6 34.7 26.9 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.6 5.1C9.9 39.8 16.4 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.4 5.4C40.9 36 44 30.8 44 24c0-1.2-.1-2.4-.4-3.5z"/>
+      </svg>
+      <span id="googleBtnLabel">Sign in with Google</span>
+    </button>
+  </form>
+
+  <div class="view hidden-view loggedin" id="loggedInView">
+    <div class="avatar" id="loggedInAvatarWrap">
+      <img id="loggedInPic" src="" alt="" style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover;">
+      <svg id="loggedInDefaultIcon" viewBox="0 0 24 24" stroke-width="1.6"><circle cx="12" cy="8" r="3.4"></circle><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"></path></svg>
+    </div>
+    <h2 id="loggedInName" class="loggedin-name"></h2>
+    <p id="loggedInEmail" class="loggedin-email"></p>
+    <button type="button" class="login-btn" id="logoutBtn">SIGN OUT</button>
+  </div>
+
+  <div class="view hidden-view" id="forgotView">
+    <div class="avatar">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" fill="none" stroke="#6ec6ff">
+        <rect x="4" y="11" width="16" height="9" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 1 1 8 0v4"></path>
+      </svg>
+    </div>
+
+    <!-- Step 1: enter email -->
+    <div id="fpStep1">
+      <p class="fp_hint">Enter your account email and we'll send you a code.</p>
+      <div class="field">
+        <svg viewBox="0 0 24 24"><path d="M2 6c0-1.1.9-2 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6Zm2 .2V8l8 5 8-5V6.2L12 11 4 6.2Z"/></svg>
+        <input type="email" placeholder="Email" id="fp_email" required>
+      </div>
+      <p class="su_error" id="fp_email_error"></p>
+      <button type="button" class="login-btn" id="fp_sendBtn">SEND CODE</button>
+      <button type="button" class="signup-btn" id="fp_backBtn1">Back to Login</button>
+    </div>
+
+    <!-- Step 2: enter OTP -->
+    <div id="fpStep2" class="hidden-view">
+      <p class="fp_hint">Enter the 6-digit code sent to<br><strong id="fp_emailDisplay"></strong></p>
+      <div class="field">
+        <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>
+        <input type="text" placeholder="6-digit code" id="fp_otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+      </div>
+      <p class="su_error" id="fp_otp_error"></p>
+      <button type="button" class="login-btn" id="fp_verifyBtn">VERIFY CODE</button>
+      <button type="button" class="signup-btn" id="fp_resendBtn">Resend code</button>
+    </div>
+
+    <!-- Step 3: set new password -->
+    <div id="fpStep3" class="hidden-view">
+      <p class="fp_hint">Choose a new password.</p>
+      <div class="field">
+        <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>
+        <input type="password" placeholder="New password" id="fp_newpass" minlength="6">
+      </div>
+      <div class="field">
+        <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>
+        <input type="password" placeholder="Confirm new password" id="fp_confirmpass" minlength="6">
+      </div>
+      <p class="su_error" id="fp_reset_error"></p>
+      <button type="button" class="login-btn" id="fp_resetBtn">CHANGE PASSWORD</button>
+    </div>
+
+    <!-- Success -->
+    <div id="fpSuccess" class="hidden-view su_success">
+      <svg viewBox="0 0 24 24" stroke-width="1.6"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9"></path></svg>
+      <h3>Password changed</h3>
+      <p>You can now log in with your new password.</p>
+      <button type="button" class="login-btn" id="fp_doneBtn">BACK TO LOGIN</button>
+    </div>
+  </div>
+
+  <form class="view hidden-view" id="signupView" autocomplete="off" onsubmit="handleSignup(event)">
+    <div class="avatar">
+      <svg viewBox="0 0 24 24" stroke-width="1.6" fill="none" stroke="#6ec6ff">
+        <circle cx="12" cy="8" r="3.4"></circle>
+        <path d="M5 20c0-3.5 3-5.5 7-5.5"></path>
+        <path d="M16.5 13.5v5M19 16h-5"></path>
+      </svg>
+    </div>
+
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z"/></svg>
+      <input type="text" placeholder="Full name" id="su_name" required>
+    </div>
+
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M2 6c0-1.1.9-2 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6Zm2 .2V8l8 5 8-5V6.2L12 11 4 6.2Z"/></svg>
+      <input type="email" placeholder="Email" id="su_email" required>
+    </div>
+
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>
+      <input type="password" placeholder="Password" id="su_pass" required minlength="6">
+    </div>
+
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>
+      <input type="password" placeholder="Confirm password" id="su_confirm" required minlength="6">
+    </div>
+
+    <p class="su_error" id="su_error"></p>
+
+    <button type="submit" class="login-btn">CREATE ACCOUNT</button>
+    <button type="button" class="signup-btn" id="signupBackBtn">Back to Login</button>
+  </form>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------------
+    // Views
+    // ---------------------------------------------------------------
+    const loginView = document.getElementById("loginView");
+    const signupView = document.getElementById("signupView");
+    const loggedInView = document.getElementById("loggedInView");
+    const forgotView = document.getElementById("forgotView");
+    const ALL_VIEWS = [loginView, signupView, loggedInView, forgotView];
+
+    function showView(view) {
+      ALL_VIEWS.forEach(v => v.classList.add("hidden-view"));
+      view.classList.remove("hidden-view");
+    }
+
+    document.getElementById("signupOpenBtn").addEventListener("click", () => showView(signupView));
+    document.getElementById("signupBackBtn").addEventListener("click", () => showView(loginView));
+    document.getElementById("logoutBtn").addEventListener("click", doLogout);
+    document.getElementById("forgotOpenLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      resetForgotFlow();
+      showView(forgotView);
+    });
+
+    function showLoggedIn(user) {
+      document.getElementById("loggedInName").textContent = user.name;
+      document.getElementById("loggedInEmail").textContent = user.email;
+      const pic = document.getElementById("loggedInPic");
+      const fallbackIcon = document.getElementById("loggedInDefaultIcon");
+      if (user.picture) {
+        pic.src = user.picture;
+        pic.style.display = "block";
+        fallbackIcon.style.display = "none";
+      } else {
+        pic.style.display = "none";
+        fallbackIcon.style.display = "block";
+      }
+      showView(loggedInView);
+    }
+
+    // On page load, ask the backend if we already have a valid session cookie
+    (async function checkExistingSession() {
+      try {
+        const res = await fetch("/api/me");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok) showLoggedIn(data.user);
+        }
+      } catch (_) { /* backend not reachable yet — stay on login view */ }
+    })();
+
+    // ---------------------------------------------------------------
+    // Login  (POST /api/login)
+    // ---------------------------------------------------------------
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById("login_email").value.trim();
+      const password = document.getElementById("login_password").value;
+      const errorEl = document.getElementById("login_error");
+      const btn = document.getElementById("loginSubmitBtn");
+      errorEl.textContent = "";
+
+      if (!email || !password) {
+        errorEl.textContent = "Please enter your email and password.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "LOGGING IN...";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          errorEl.textContent = data.error || "Login failed.";
+          return;
+        }
+        showLoggedIn(data.user);
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Could not reach the server. Is server.py running?";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "LOGIN";
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Sign up  (POST /api/signup)
+    // ---------------------------------------------------------------
+    async function handleSignup(event) {
+      event.preventDefault();
+      const name = document.getElementById("su_name").value.trim();
+      const email = document.getElementById("su_email").value.trim();
+      const pass = document.getElementById("su_pass").value;
+      const confirm = document.getElementById("su_confirm").value;
+      const errorEl = document.getElementById("su_error");
+      errorEl.textContent = "";
+
+      if (!name || !email || !pass || !confirm) {
+        errorEl.textContent = "Please fill in all fields.";
+        return;
+      }
+      if (pass.length < 6) {
+        errorEl.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+      if (pass !== confirm) {
+        errorEl.textContent = "Passwords do not match.";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password: pass })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          errorEl.textContent = data.error || "Could not create account.";
+          return;
+        }
+        showLoggedIn(data.user);
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Could not reach the server. Is server.py running?";
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Forgot password — 3 steps: email -> OTP -> new password
+    // ---------------------------------------------------------------
+    let fpEmail = "";
+    let fpVerifiedOtp = "";
+
+    const fpStep1 = document.getElementById("fpStep1");
+    const fpStep2 = document.getElementById("fpStep2");
+    const fpStep3 = document.getElementById("fpStep3");
+    const fpSuccess = document.getElementById("fpSuccess");
+
+    function showFpStep(step) {
+      [fpStep1, fpStep2, fpStep3, fpSuccess].forEach(s => s.classList.add("hidden-view"));
+      step.classList.remove("hidden-view");
+    }
+
+    function resetForgotFlow() {
+      fpEmail = "";
+      fpVerifiedOtp = "";
+      document.getElementById("fp_email").value = "";
+      document.getElementById("fp_otp").value = "";
+      document.getElementById("fp_newpass").value = "";
+      document.getElementById("fp_confirmpass").value = "";
+      document.getElementById("fp_email_error").textContent = "";
+      document.getElementById("fp_otp_error").textContent = "";
+      document.getElementById("fp_reset_error").textContent = "";
+      showFpStep(fpStep1);
+    }
+
+    document.getElementById("fp_backBtn1").addEventListener("click", () => showView(loginView));
+    document.getElementById("fp_doneBtn").addEventListener("click", () => showView(loginView));
+
+    async function requestOtp() {
+      const email = document.getElementById("fp_email").value.trim();
+      const errorEl = document.getElementById("fp_email_error");
+      errorEl.textContent = "";
+      if (!email) {
+        errorEl.textContent = "Please enter your email.";
+        return;
+      }
+      const btn = document.getElementById("fp_sendBtn");
+      btn.disabled = true;
+      btn.textContent = "SENDING...";
+      try {
+        const res = await fetch("/api/forgot/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          errorEl.textContent = data.error || "Could not send the code.";
+          return;
+        }
+        fpEmail = email;
+        document.getElementById("fp_emailDisplay").textContent = email;
+        document.getElementById("fp_otp").value = "";
+        document.getElementById("fp_otp_error").textContent = "";
+        showFpStep(fpStep2);
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Could not reach the server. Is server.py running?";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "SEND CODE";
+      }
+    }
+
+    document.getElementById("fp_sendBtn").addEventListener("click", requestOtp);
+    document.getElementById("fp_resendBtn").addEventListener("click", () => {
+      document.getElementById("fp_email").value = fpEmail;
+      requestOtp();
+    });
+
+    document.getElementById("fp_verifyBtn").addEventListener("click", async () => {
+      const otp = document.getElementById("fp_otp").value.trim();
+      const errorEl = document.getElementById("fp_otp_error");
+      errorEl.textContent = "";
+      if (otp.length !== 6) {
+        errorEl.textContent = "Enter the 6-digit code.";
+        return;
+      }
+      const btn = document.getElementById("fp_verifyBtn");
+      btn.disabled = true;
+      btn.textContent = "VERIFYING...";
+      try {
+        const res = await fetch("/api/forgot/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: fpEmail, otp })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          errorEl.textContent = data.error || "Incorrect code.";
+          return;
+        }
+        fpVerifiedOtp = otp;
+        document.getElementById("fp_newpass").value = "";
+        document.getElementById("fp_confirmpass").value = "";
+        document.getElementById("fp_reset_error").textContent = "";
+        showFpStep(fpStep3);
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Could not reach the server. Is server.py running?";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "VERIFY CODE";
+      }
+    });
+
+    document.getElementById("fp_resetBtn").addEventListener("click", async () => {
+      const newpass = document.getElementById("fp_newpass").value;
+      const confirm = document.getElementById("fp_confirmpass").value;
+      const errorEl = document.getElementById("fp_reset_error");
+      errorEl.textContent = "";
+
+      if (!newpass || !confirm) {
+        errorEl.textContent = "Please fill in both fields.";
+        return;
+      }
+      if (newpass.length < 6) {
+        errorEl.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+      if (newpass !== confirm) {
+        errorEl.textContent = "Passwords do not match.";
+        return;
+      }
+
+      const btn = document.getElementById("fp_resetBtn");
+      btn.disabled = true;
+      btn.textContent = "CHANGING...";
+      try {
+        const res = await fetch("/api/forgot/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: fpEmail, otp: fpVerifiedOtp, new_password: newpass })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          errorEl.textContent = data.error || "Could not change the password.";
+          return;
+        }
+        showFpStep(fpSuccess);
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Could not reach the server. Is server.py running?";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "CHANGE PASSWORD";
+      }
+    });
+
+    // ---------------------------------------------------------------
+    // Sign out  (POST /api/logout)
+    // ---------------------------------------------------------------
+    async function doLogout() {
+      try { await fetch("/api/logout", { method: "POST" }); } catch (_) {}
+      showView(loginView);
+    }
+  </script>
+
+  <!-- Google Identity Services library -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    // ⚠️ REQUIRED: this must match GOOGLE_CLIENT_ID in server.py too.
+    // Get one free at https://console.cloud.google.com/apis/credentials
+    // -> "Create credentials" -> "OAuth client ID" -> "Web application"
+    // -> add the EXACT URL this page will run on (e.g. http://localhost:8080)
+    //    under "Authorized JavaScript origins".
+    const GOOGLE_CLIENT_ID = "553415041708-8ats8ulaa17jab9pqruhdsptg0jag6c5.apps.googleusercontent.com";
+
+    let tokenClient = null;
+    let googleReady = false;
+
+    function initGoogle() {
+      if (typeof google === "undefined" || !google.accounts) {
+        return setTimeout(initGoogle, 300); // library still loading
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid email profile",
+        callback: handleTokenResponse,
+        error_callback: (err) => {
+          console.error(err);
+          resetGoogleButton();
+          alert("Google sign-in was closed or blocked. Make sure pop-ups are allowed for this site.");
+        }
+      });
+      googleReady = true;
+    }
+    initGoogle();
+
+    function startGoogleSignIn() {
+      if (!googleReady) {
+        alert("Google sign-in is still loading — try again in a second.");
+        return;
+      }
+      const btn = document.getElementById("googleBtn");
+      const label = document.getElementById("googleBtnLabel");
+      btn.disabled = true;
+      label.textContent = "Opening Google...";
+
+      // prompt:'select_account' forces the real account-chooser screen
+      // every time (every Google account on the device, + "use another
+      // account"), instead of silently reusing one session.
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+    }
+
+    function resetGoogleButton() {
+      document.getElementById("googleBtn").disabled = false;
+      document.getElementById("googleBtnLabel").textContent = "Sign in with Google";
+    }
+
+    // The access token never gets trusted on its own — it's sent to OUR
+    // backend, which verifies it directly with Google before creating a
+    // session. This is what /api/google in server.py does.
+    async function handleTokenResponse(tokenResponse) {
+      resetGoogleButton();
+      try {
+        const res = await fetch("/api/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ access_token: tokenResponse.access_token })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          alert(data.error || "Google sign-in failed.");
+          return;
+        }
+        showLoggedIn(data.user);
+      } catch (err) {
+        console.error(err);
+        alert("Could not reach the server. Is server.py running?");
+      }
+    }
+  </script>
+</body>
+</html>
